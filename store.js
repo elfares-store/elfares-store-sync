@@ -26,7 +26,7 @@ function card(p){
  const gallery=imgs.length>1?`<div class="product-thumbs" aria-label="صور المنتج">${imgs.map((u,i)=>`<button class="product-thumb ${i===0?'active':''}" type="button" aria-label="عرض الصورة ${i+1}" onclick="changeProductImage(this)"><img src="${escapeHtml(u)}" alt="${escapeHtml(p.name)} - ${i+1}" loading="lazy"></button>`).join('')}</div>`:'';
  const isPhone=p.type==='phone'||p.type==='used';
  const action=isPhone?`<a class="add" href="https://wa.me/201092915111?text=${encodeURIComponent('أريد الاستفسار عن '+p.name)}" target="_blank" rel="noopener">استفسر عبر واتساب</a>`:`<button class="add" onclick="addToCart('${String(p.id).replace(/'/g,"\\'")}')">أضف للسلة +</button>`;
- return `<article class="product"><div class="product-art ${imgs.length?'has-photo':''}">${main}</div>${gallery}<div class="product-info"><small>${escapeHtml(p.tag||'')}</small><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||p.desc||'')}</p><div class="price-row"><span class="price">${money(p.price)}</span>${action}</div></div></article>`;
+ return `<article class="product"><div class="product-art ${imgs.length?'has-photo':''}">${main}</div>${gallery}<div class="product-info"><small>${escapeHtml(p.tag||'')}</small><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||p.desc||'')}</p><div class="price-row"><div class="product-prices">${Number(p.original_price)>Number(p.price)?`<span class="old-price">${money(p.original_price)}</span><span class="price sale-price">${money(p.price)}</span>`:`<span class="price">${money(p.price)}</span>`}</div>${action}</div></div></article>`;
 }
 window.changeProductImage=function(button){
  const card=button.closest('.product');

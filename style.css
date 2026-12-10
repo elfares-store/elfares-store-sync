@@ -46,3 +46,6 @@
 .product-thumb.active{border:2px solid #39d6e2;opacity:1;box-shadow:0 0 10px #39d6e255}
 .remove-image{border:1px solid #9b4a4a;background:#261719;color:#ffb2b2;border-radius:5px;padding:4px 7px;font:inherit;font-size:11px;cursor:pointer}
 .preview-item{align-items:center}
+
+/* Discounted product prices */
+.product-prices{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.old-price{color:#929ba4;font-size:13px;text-decoration:line-through;text-decoration-thickness:2px}.sale-price{color:#42dce0!important;font-weight:900}
