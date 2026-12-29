@@ -9,6 +9,8 @@ const DEMO_PRODUCTS = [
  {id:'demo-8',name:'شاحن سريع Type-C',type:'accessory',price:450,description:'شحن سريع وآمن',art:'🔌',tag:'إكسسوار'}
 ];
 let products = [...DEMO_PRODUCTS], cart = [];
+let productSearchTerm = '';
+let previewImages = [], previewIndex = 0;
 const money = n => Number(n || 0).toLocaleString('en-US') + ' ج.م';
 const configured = () => window.supabase && window.EL_FARES_SUPABASE_URL && window.EL_FARES_SUPABASE_ANON_KEY && !window.EL_FARES_SUPABASE_URL.includes('ضع_');
 const db = configured() ? window.supabase.createClient(window.EL_FARES_SUPABASE_URL, window.EL_FARES_SUPABASE_ANON_KEY) : null;
@@ -22,11 +24,11 @@ if(locateBtn)locateBtn.addEventListener('click',()=>{if(!navigator.geolocation){
 function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function card(p){
  const imgs=Array.isArray(p.image_urls)?p.image_urls.filter(Boolean):(p.image_url?[p.image_url]:[]);
- const main=imgs[0]?`<img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(p.name)}" loading="lazy">`:`<span>${escapeHtml(p.art||'📱')}</span>`;
+ const main=imgs[0]?`<img src="${escapeHtml(imgs[0])}" alt="${escapeHtml(p.name)}" loading="lazy" onclick="openProductPreview(this)" title="اضغط لمعاينة الصورة">`:`<span>${escapeHtml(p.art||'📱')}</span>`;
  const gallery=imgs.length>1?`<div class="product-thumbs" aria-label="صور المنتج">${imgs.map((u,i)=>`<button class="product-thumb ${i===0?'active':''}" type="button" aria-label="عرض الصورة ${i+1}" onclick="changeProductImage(this)"><img src="${escapeHtml(u)}" alt="${escapeHtml(p.name)} - ${i+1}" loading="lazy"></button>`).join('')}</div>`:'';
  const isPhone=p.type==='phone'||p.type==='used';
  const action=isPhone?`<a class="add" href="https://wa.me/201092915111?text=${encodeURIComponent('أريد الاستفسار عن '+p.name)}" target="_blank" rel="noopener">استفسر عبر واتساب</a>`:`<button class="add" onclick="addToCart('${String(p.id).replace(/'/g,"\\'")}')">أضف للسلة +</button>`;
- return `<article class="product"><div class="product-art ${imgs.length?'has-photo':''}">${main}</div>${gallery}<div class="product-info"><small>${escapeHtml(p.tag||'')}</small><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||p.desc||'')}</p><div class="price-row"><div class="product-prices">${Number(p.original_price)>Number(p.price)?`<span class="old-price">${money(p.original_price)}</span><span class="price sale-price">${money(p.price)}</span>`:`<span class="price">${money(p.price)}</span>`}</div>${action}</div></div></article>`;
+ return `<article class="product"><div class="product-art ${imgs.length?'has-photo':''}">${main}</div>${gallery}<div class="product-info"><small>${escapeHtml(p.tag||'')}</small><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||p.desc||'')}</p><div class="price-row"><span class="price">${money(p.price)}</span>${action}</div></div></article>`;
 }
 window.changeProductImage=function(button){
  const card=button.closest('.product');
@@ -36,9 +38,66 @@ window.changeProductImage=function(button){
  main.src=thumb.src;
  card.querySelectorAll('.product-thumb').forEach(el=>el.classList.toggle('active',el===button));
 };
+function setupProductSearch(){
+ const input=document.getElementById('productSearch');
+ const clear=document.getElementById('clearProductSearch');
+ if(input)input.addEventListener('input',()=>{productSearchTerm=input.value;render();});
+ if(clear)clear.addEventListener('click',()=>{if(input)input.value='';productSearchTerm='';render();if(input)input.focus();});
+}
+function openProductPreview(image){
+ const card=image.closest('.product');
+ previewImages=Array.from(card.querySelectorAll('.product-art img, .product-thumb img')).map(img=>img.currentSrc||img.src).filter(Boolean);
+ previewImages=[...new Set(previewImages)];
+ previewIndex=Math.max(0,previewImages.indexOf(image.currentSrc||image.src));
+ showPreviewImage();
+ const modal=document.getElementById('imageLightbox');
+ modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+ document.body.classList.add('lightbox-open');
+}
+function showPreviewImage(){
+ const image=document.getElementById('lightboxImage');
+ const counter=document.getElementById('lightboxCounter');
+ if(!image||!previewImages.length)return;
+ image.src=previewImages[previewIndex];
+ if(counter)counter.textContent=`${previewIndex+1} / ${previewImages.length}`;
+ const prev=document.querySelector('.lightbox-prev'),next=document.querySelector('.lightbox-next');
+ if(prev)prev.hidden=previewImages.length<2;
+ if(next)next.hidden=previewImages.length<2;
+}
+function closeProductPreview(){
+ const modal=document.getElementById('imageLightbox');
+ if(!modal)return;
+ modal.classList.remove('open');modal.setAttribute('aria-hidden','true');
+ document.body.classList.remove('lightbox-open');
+}
+function setupProductPreview(){
+ const modal=document.getElementById('imageLightbox');
+ if(!modal)return;
+ modal.querySelector('.lightbox-close').addEventListener('click',closeProductPreview);
+ modal.querySelector('.lightbox-prev').addEventListener('click',()=>{previewIndex=(previewIndex-1+previewImages.length)%previewImages.length;showPreviewImage();});
+ modal.querySelector('.lightbox-next').addEventListener('click',()=>{previewIndex=(previewIndex+1)%previewImages.length;showPreviewImage();});
+ modal.addEventListener('click',e=>{if(e.target===modal)closeProductPreview();});
+ document.addEventListener('keydown',e=>{
+  if(!modal.classList.contains('open'))return;
+  if(e.key==='Escape')closeProductPreview();
+  if(e.key==='ArrowLeft'&&previewImages.length>1){previewIndex=(previewIndex+1)%previewImages.length;showPreviewImage();}
+  if(e.key==='ArrowRight'&&previewImages.length>1){previewIndex=(previewIndex-1+previewImages.length)%previewImages.length;showPreviewImage();}
+ });
+}
 function render(){
  const groups={phone:'phoneProducts',used:'usedProducts',accessory:'accessoryProducts'};
- Object.entries(groups).forEach(([type,id])=>{const el=document.getElementById(id);if(el)el.innerHTML=products.filter(p=>p.type===type).map(card).join('')||'<p class="muted">لا توجد منتجات في هذا القسم حالياً.</p>';});
+ const term=productSearchTerm.trim().toLocaleLowerCase();
+ let matches=0;
+ Object.entries(groups).forEach(([type,id])=>{
+  const el=document.getElementById(id); if(!el)return;
+  const list=products.filter(p=>p.type===type && (!term || [p.name,p.description,p.desc,p.tag,type==='phone'?'موبايل':type==='used'?'مستعمل':'إكسسوارات'].join(' ').toLocaleLowerCase().includes(term)));
+  matches+=list.length;
+  el.innerHTML=list.map(card).join('')||(term?'<p class="muted search-empty">مفيش منتجات مطابقة في القسم ده.</p>':'<p class="muted">لا توجد منتجات في هذا القسم حالياً.</p>');
+ });
+ const count=document.getElementById('searchResultsCount');
+ if(count)count.textContent=term?(matches?`تم العثور على ${matches} منتج`:'ملقيناش منتجات مطابقة لبحثك'):'ابحث باسم المنتج أو نوعه أو وصفه';
+ const clear=document.getElementById('clearProductSearch');
+ if(clear)clear.classList.toggle('visible',!!term);
 }
 async function loadProducts(){
  if(db){const {data,error}=await db.from('products').select('*').eq('active',true).order('created_at',{ascending:false});if(!error&&data)products=data;else console.warn('Supabase products:',error);}
@@ -90,4 +149,4 @@ if(checkoutStart){
   window.startCheckout();
  });
 }
-renderCart();loadProducts();
+renderCart();setupProductSearch();setupProductPreview();loadProducts();
