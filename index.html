@@ -16,6 +16,14 @@
 <div class="hero-mark"><div class="glow-ring">EF</div><div class="hero-caption">EL FARES <small>YOUR MOBILE PARTNER</small></div></div></section>
 <section class="section" id="shop"><div class="section-title"><div><span class="eyebrow">OUR COLLECTION</span><h2>اكتشف منتجاتنا</h2></div><p>اختار القسم اللي بتدور عليه</p></div><div class="categories">
 <a class="category" href="#phones"><i>▣</i><b>موبايلات جديدة</b><small>أحدث الأجهزة</small></a><a class="category" href="#used"><i>↻</i><b>موبايلات مستعملة</b><small>حالة ممتازة وأسعار مناسبة</small></a><a class="category" href="#accessories"><i>◈</i><b>إكسسوارات</b><small>كل مستلزمات موبايلك</small></a><a class="category" href="#repair"><i>⚒</i><b>الصيانة</b><small>فحص وإصلاح باحتراف</small></a></div></section>
+<section class="section product-search-section" aria-label="البحث عن المنتجات">
+  <div class="product-search-box">
+    <span class="search-symbol" aria-hidden="true">⌕</span>
+    <input id="productSearch" type="search" placeholder="دور على المنتج اللي بتدور عليه..." autocomplete="off" aria-label="ابحث عن منتج">
+    <button id="clearProductSearch" type="button" aria-label="مسح البحث">✕</button>
+  </div>
+  <p id="searchResultsCount" class="search-results-count" aria-live="polite">ابحث باسم المنتج أو نوعه أو وصفه</p>
+</section>
 <section class="section products-section" id="phones"><div class="section-title"><div><span class="eyebrow">NEW ARRIVALS</span><h2>أجهزة موبايل</h2></div><button class="text-btn" onclick="filterProducts('phone')">عرض الكل ←</button></div><div class="products" id="phoneProducts"></div></section>
 <section class="section products-section" id="used"><div class="section-title"><div><span class="eyebrow">PRE-OWNED PICKS</span><h2>أجهزة مستعملة</h2></div><span class="muted">أجهزة مختارة بعناية</span></div><div class="products" id="usedProducts"></div></section>
 <section class="section products-section" id="accessories"><div class="section-title"><div><span class="eyebrow">MUST HAVE</span><h2>إكسسوارات</h2></div><span class="muted">تفاصيل تكمل تجربتك</span></div><div class="products" id="accessoryProducts"></div></section>
@@ -27,6 +35,13 @@
 <p>الفرع الأول: القاهرة – مدينة السلام – ملف العبد أمام المطحن</p>
 <p>الفرع الثاني: مدينة العبور – العبور الجديدة – مول سكن مصر</p>
 </div><a href="https://wa.me/201092915111">واتساب: 01092915111</a><small>© EL FARES — جميع الحقوق محفوظة</small></footer>
+<div class="image-lightbox" id="imageLightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="معاينة صورة المنتج">
+  <button class="lightbox-close" type="button" aria-label="إغلاق">✕</button>
+  <button class="lightbox-nav lightbox-prev" type="button" aria-label="الصورة السابقة">‹</button>
+  <img id="lightboxImage" alt="معاينة صورة المنتج">
+  <button class="lightbox-nav lightbox-next" type="button" aria-label="الصورة التالية">›</button>
+  <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
 <div class="drawer-backdrop" id="backdrop"></div><aside class="cart-drawer" id="cartDrawer"><div class="drawer-head"><h3>سلة المشتريات</h3><button id="cartClose">✕</button></div><div id="cartItems" class="cart-items"></div><div class="cart-total"><span>الإجمالي</span><b id="cartTotal">0 ج.م</b></div><button class="primary full" type="button" id="checkoutStart" onclick="startCheckout()">ابدأ الطلب</button><form id="checkoutForm" hidden><h3>بيانات الطلب</h3><input required name="name" placeholder="الاسم بالكامل"><input required name="phone" inputmode="tel" placeholder="رقم الموبايل"><input required name="address" placeholder="العنوان داخل مدينة العبور"><button class="secondary full" type="button" id="locateCustomer">حدد موقعي واحسب التوصيل</button><small id="deliverySummary">حدد موقعك لحساب التوصيل</small><label class="payment-label">طريقة الدفع</label><label class="payment-option"><input type="radio" name="payment" value="visa" required> فيزا</label><label class="payment-option"><input type="radio" name="payment" value="cash"> كاش</label><label class="payment-option"><input type="radio" name="payment" value="cod"> الدفع عند الاستلام</label><textarea name="notes" placeholder="ملاحظات إضافية (اختياري)"></textarea><button class="primary full" type="submit">إرسال الطلب على واتساب</button><small>التوصيل متاح داخل مدينة العبور فقط.</small></form></aside>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
